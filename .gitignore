@@ -1,0 +1,28 @@
+# Node / Angular / Frontend
+node_modules/
+dist/
+.angular/
+out-tsc/
+coverage/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Java / Spring / Maven / Gradle (Backend)
+target/
+build/
+.gradle/
+*.class
+*.jar
+*.war
+
+# Variáveis de ambiente e segredos
+.env
+.env.*
+
+# IDEs e Sistema
+.idea/
+.vscode/
+*.iml
+.DS_Store
+*.log
