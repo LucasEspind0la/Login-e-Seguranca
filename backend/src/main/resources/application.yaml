@@ -1,3 +1,14 @@
 spring:
   application:
     name: login
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5434/portao}
+    username: ${DB_USER:portao}
+    password: ${DB_PASSWORD:portao_dev}   # padrão só para dev; em produção vem por variável de ambiente
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
