@@ -92,6 +92,10 @@ public class Usuario {
         confirmarEmail();    // usar o link do e-mail também prova que o e-mail é dele
     }
 
+    public void alterarNome(String novoNome) {
+        nome = novoNome;
+    }
+
     @PrePersist
     void aoCriar() {
         criadoEm = atualizadoEm = Instant.now();
