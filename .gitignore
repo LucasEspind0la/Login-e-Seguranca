@@ -26,3 +26,5 @@ build/
 *.iml
 .DS_Store
 *.log
+backend/keys/
+cookies*.txt

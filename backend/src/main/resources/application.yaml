@@ -21,3 +21,14 @@ app:
   email-remetente: ${APP_EMAIL_REMETENTE:nao-responda@portao.local}
   verificacao-email:
     validade-horas: 24
+  jwt:
+    emissor: ${JWT_EMISSOR:http://localhost:8080}
+    chave-privada: ${JWT_CHAVE_PRIVADA:file:keys/private.pem}
+    chave-publica: ${JWT_CHAVE_PUBLICA:file:keys/public.pem}
+    validade-access: 15m
+  refresh-token:
+    validade: 7d
+    cookie-seguro: ${COOKIE_SEGURO:false}   # true em produção (só HTTPS)
+  login:
+    max-tentativas: 5
+    bloqueio: 15m
