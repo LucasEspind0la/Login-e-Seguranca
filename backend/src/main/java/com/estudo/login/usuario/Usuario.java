@@ -1,0 +1,70 @@
+package com.estudo.login.usuario;
+
+import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+import java.time.Instant;
+import java.util.UUID;
+
+@Entity
+@Table(name = "usuarios")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class Usuario {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
+
+    @Column(nullable = false, length = 254)
+    private String email;
+
+    @Column(name = "senha_hash")
+    private String senhaHash; // null quando a conta vier só de login social (Fase 4)
+
+    @Column(nullable = false, length = 120)
+    private String nome;
+
+    @Column(name = "email_verificado", nullable = false)
+    private boolean emailVerificado;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private StatusUsuario status = StatusUsuario.PENDENTE;
+
+    @Column(name = "tentativas_falhas", nullable = false)
+    private int tentativasFalhas;
+
+    @Column(name = "bloqueado_ate")
+    private Instant bloqueadoAte;
+
+    @Column(name = "ultimo_login_em")
+    private Instant ultimoLoginEm;
+
+    @Column(name = "criado_em", nullable = false, updatable = false)
+    private Instant criadoEm;
+
+    @Column(name = "atualizado_em", nullable = false)
+    private Instant atualizadoEm;
+
+    @Version
+    private long versao;
+
+    public Usuario(String email, String nome, String senhaHash) {
+        this.email = email;
+        this.nome = nome;
+        this.senhaHash = senhaHash;
+    }
+
+    @PrePersist
+    void aoCriar() {
+        criadoEm = atualizadoEm = Instant.now();
+    }
+
+    @PreUpdate
+    void aoAtualizar() {
+        atualizadoEm = Instant.now();
+    }
+}
