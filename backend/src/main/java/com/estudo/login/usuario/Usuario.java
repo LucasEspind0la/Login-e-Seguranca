@@ -5,6 +5,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -59,10 +60,29 @@ public class Usuario {
     }
 
     public void confirmarEmail() {
-    emailVerificado = true;
+        emailVerificado = true;
         if (status == StatusUsuario.PENDENTE) {
             status = StatusUsuario.ATIVO; // conta bloqueada continua bloqueada
         }
+    }
+
+    public boolean estaBloqueado(Instant agora) {
+        return status == StatusUsuario.BLOQUEADO || status == StatusUsuario.EXCLUIDO
+                || (bloqueadoAte != null && agora.isBefore(bloqueadoAte));
+    }
+
+    public void registrarFalhaDeLogin(Instant agora, int maxTentativas, Duration bloqueio) {
+        tentativasFalhas++;
+        if (tentativasFalhas >= maxTentativas) {
+            bloqueadoAte = agora.plus(bloqueio);
+            tentativasFalhas = 0;
+        }
+    }
+
+    public void registrarLoginComSucesso(Instant agora) {
+        tentativasFalhas = 0;
+        bloqueadoAte = null;
+        ultimoLoginEm = agora;
     }
 
     @PrePersist
