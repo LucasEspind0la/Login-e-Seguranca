@@ -28,3 +28,4 @@ build/
 *.log
 backend/keys/
 cookies*.txt
+backend/segredos.properties

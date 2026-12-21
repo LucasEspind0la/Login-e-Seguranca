@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 
 interface Provedor {
@@ -22,7 +22,6 @@ export class LoginComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
-  // Login social entra na Fase 4: até lá os botões aparecem desabilitados
   readonly provedores: Provedor[] = [
     { id: 'google', nome: 'Google' },
     { id: 'github', nome: 'GitHub' },
@@ -41,8 +40,24 @@ export class LoginComponent {
     password: ['', [Validators.required, Validators.maxLength(128)]],
   });
 
+  constructor() {
+    // O backend manda para /login?erro=social quando o login pelo provedor não deu certo
+    if (inject(ActivatedRoute).snapshot.queryParamMap.get('erro') === 'social') {
+      this.error.set('Não foi possível entrar com a conta externa. Tente de novo ou use e-mail e senha.');
+    }
+  }
+
   togglePassword(): void {
     this.showPassword.update((v) => !v);
+  }
+
+  entrarCom(p: Provedor): void {
+    if (p.id === 'google') {
+      // Navegação de página inteira (não é chamada HTTP): o Google precisa mostrar a tela dele
+      window.location.assign('/oauth2/authorization/google');
+      return;
+    }
+    this.error.set(`Entrar com ${p.nome} estará disponível em breve.`);
   }
 
   async submitCredentials(): Promise<void> {
@@ -63,10 +78,6 @@ export class LoginComponent {
     } finally {
       this.loading.set(false);
     }
-  }
-
-  emBreve(p: Provedor): void {
-    this.error.set(`Entrar com ${p.nome} estará disponível em breve.`);
   }
 
   private tratarErro(e: unknown): void {

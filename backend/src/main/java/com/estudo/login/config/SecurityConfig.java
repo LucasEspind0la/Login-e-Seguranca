@@ -1,7 +1,10 @@
 package com.estudo.login.config;
 
+import com.estudo.login.social.LoginSocialFalhaHandler;
+import com.estudo.login.social.LoginSocialSucessoHandler;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -18,7 +21,26 @@ import java.util.Map;
 @Configuration
 public class SecurityConfig {
 
+    /**
+     * Cadeia 1: só o login social. Usa uma sessão temporária para guardar o "state"
+     * do OAuth2 enquanto a pessoa está na página do provedor (o handler descarta no fim).
+     */
     @Bean
+    @Order(1)
+    SecurityFilterChain loginSocial(HttpSecurity http,
+                                    LoginSocialSucessoHandler sucesso,
+                                    LoginSocialFalhaHandler falha) throws Exception {
+        http
+            .securityMatcher("/oauth2/**", "/login/oauth2/**")
+            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
+            .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+            .oauth2Login(oauth -> oauth.successHandler(sucesso).failureHandler(falha));
+        return http.build();
+    }
+
+    /** Cadeia 2: o resto da API, sem sessão, protegida por JWT. */
+    @Bean
+    @Order(2)
     SecurityFilterChain api(HttpSecurity http) throws Exception {
         http
             // API stateless: o JWT vai no header (não é enviado automaticamente pelo navegador),

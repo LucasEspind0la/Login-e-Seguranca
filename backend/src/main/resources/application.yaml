@@ -1,6 +1,8 @@
 spring:
   application:
     name: login
+  config:
+    import: optional:file:./segredos.properties   # credenciais locais (fora do Git)
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5434/portao}
     username: ${DB_USER:portao}
@@ -15,6 +17,15 @@ spring:
   mail:
     host: ${MAIL_HOST:localhost}
     port: ${MAIL_PORT:1025}
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            scope: openid, email, profile
+            redirect-uri: ${APP_URL_FRONTEND:http://localhost:4200}/login/oauth2/code/google
 
 app:
   url-frontend: ${APP_URL_FRONTEND:http://localhost:4200}

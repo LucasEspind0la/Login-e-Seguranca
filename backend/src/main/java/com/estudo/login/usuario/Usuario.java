@@ -113,6 +113,17 @@ public class Usuario {
         emailVerificado = true; // o link chegou no e-mail novo: ele está verificado
     }
 
+    /**
+     * Primeira entrada por Google ou GitHub. Se a conta nunca confirmou o e-mail, a senha
+     * cadastrada nela é descartada: quem criou essa senha pode não ser o dono do e-mail.
+     */
+    public void vincularLoginSocial() {
+        if (!emailVerificado) {
+            senhaHash = null;
+        }
+        confirmarEmail();
+    }
+
     // --- Administração ---
 
     public void bloquear() {

@@ -72,7 +72,7 @@
       <fieldset class="providers">
         <legend class="sr-only">Entrar com outra conta</legend>
         @for (p of provedores; track p.id) {
-          <button type="button" class="btn btn--provider" (click)="emBreve(p)">
+          <button type="button" class="btn btn--provider" (click)="entrarCom(p)">
             @switch (p.id) {
               @case ('google') {
                 <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true">
