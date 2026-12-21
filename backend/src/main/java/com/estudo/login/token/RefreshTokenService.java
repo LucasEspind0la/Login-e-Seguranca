@@ -59,4 +59,10 @@ public class RefreshTokenService {
         tokens.findByTokenHash(TokenService.hash(token))
                 .ifPresent(t -> tokens.revogarFamilia(t.getFamiliaId(), Instant.now()));
     }
+
+    /** Derruba todas as sessões do usuário (todas as famílias). */
+    @Transactional
+    public void revogarTodas(Usuario usuario) {
+        tokens.revogarTodasDoUsuario(usuario.getId(), Instant.now());
+    }
 }

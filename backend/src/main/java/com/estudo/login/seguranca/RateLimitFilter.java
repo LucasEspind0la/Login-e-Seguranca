@@ -53,6 +53,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
             case "/api/auth/cadastro" -> rl.cadastro();
             case "/api/auth/verificar-email" -> rl.verificarEmail();
             case "/api/auth/refresh" -> rl.refresh();
+            case "/api/auth/esqueci-senha" -> rl.esqueciSenha();
+            case "/api/auth/redefinir-senha" -> rl.redefinirSenha();
             default -> null; // outros endpoints não têm limite
         };
     }

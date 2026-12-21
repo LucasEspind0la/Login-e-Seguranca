@@ -45,3 +45,11 @@ app:
     refresh:
       limite: 30
       janela: 1m
+    esqueci-senha:
+      limite: 5
+      janela: 1h
+    redefinir-senha:
+      limite: 10
+      janela: 1m
+  redefinir-senha:
+    validade: 30m

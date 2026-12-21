@@ -16,4 +16,8 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, UUID
     @Modifying
     @Query("update RefreshToken r set r.revogadoEm = :agora where r.familiaId = :familia and r.revogadoEm is null")
     int revogarFamilia(@Param("familia") UUID familia, @Param("agora") Instant agora);
+
+    @Modifying
+    @Query("update RefreshToken r set r.revogadoEm = :agora where r.usuario.id = :usuarioId and r.revogadoEm is null")
+    int revogarTodasDoUsuario(@Param("usuarioId") UUID usuarioId, @Param("agora") Instant agora);
 }

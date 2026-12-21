@@ -85,6 +85,13 @@ public class Usuario {
         ultimoLoginEm = agora;
     }
 
+    public void alterarSenha(String novoHash) {
+        senhaHash = novoHash;
+        tentativasFalhas = 0;
+        bloqueadoAte = null; // quem provou ser o dono do e-mail não fica preso no bloqueio temporário
+        confirmarEmail();    // usar o link do e-mail também prova que o e-mail é dele
+    }
+
     @PrePersist
     void aoCriar() {
         criadoEm = atualizadoEm = Instant.now();

@@ -27,7 +27,8 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.POST,
                         "/api/auth/cadastro", "/api/auth/verificar-email",
-                        "/api/auth/login", "/api/auth/refresh", "/api/auth/logout").permitAll()
+                        "/api/auth/login", "/api/auth/refresh", "/api/auth/logout",
+                        "/api/auth/esqueci-senha", "/api/auth/redefinir-senha").permitAll()
                 .requestMatchers("/error").permitAll()
                 .anyRequest().authenticated())
             .oauth2ResourceServer(oauth -> oauth.jwt(Customizer.withDefaults()));

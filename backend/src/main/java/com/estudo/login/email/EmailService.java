@@ -33,6 +33,28 @@ public class EmailService {
                 """);
     }
 
+    public void enviarRedefinicaoSenha(Usuario usuario, String token) {
+        String link = props.urlFrontend() + "/redefinir-senha?token=" + token;
+        enviar(usuario.getEmail(), "Redefinição de senha", """
+                Olá, %s!
+
+                Recebemos um pedido para redefinir a sua senha.
+                Acesse o link abaixo (válido por %d minutos e uma única vez):
+                %s
+
+                Se você não pediu, ignore este e-mail: sua senha continua a mesma.
+                """.formatted(usuario.getNome(), props.redefinirSenha().validade().toMinutes(), link));
+    }
+
+    public void enviarAvisoSenhaAlterada(Usuario usuario) {
+        enviar(usuario.getEmail(), "Sua senha foi alterada", """
+                Olá, %s!
+
+                A senha da sua conta acabou de ser alterada, e todas as sessões abertas foram encerradas.
+                Se não foi você, use "Esqueci minha senha" imediatamente.
+                """.formatted(usuario.getNome()));
+    }
+
     private void enviar(String para, String assunto, String texto) {
         SimpleMailMessage msg = new SimpleMailMessage();
         msg.setFrom(props.emailRemetente());

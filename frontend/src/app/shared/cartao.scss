@@ -1,0 +1,16 @@
+.pagina { min-height: 100vh; display: grid; place-items: center; background: #f4f7f5; font-family: system-ui, sans-serif; padding: 1rem; }
+.cartao { background: #fff; padding: 2rem 2.5rem; border-radius: 12px; box-shadow: 0 4px 20px rgb(0 0 0 / 8%); width: 100%; max-width: 420px; }
+h1 { margin: 0 0 .5rem; color: #1f4d3a; font-size: 1.5rem; }
+.sub { margin: 0 0 1.5rem; color: #5b6b63; }
+.campo { display: grid; gap: .35rem; margin-bottom: 1rem; }
+label { font-weight: 600; color: #1f2d27; }
+input { padding: .7rem .8rem; border: 1px solid #c9d3ce; border-radius: 8px; font-size: 1rem; }
+input:focus { outline: 2px solid #1f4d3a; outline-offset: 1px; }
+.dica { color: #5b6b63; font-size: .85rem; }
+.erro-campo { color: #b3261e; font-size: .85rem; }
+.alerta { padding: .75rem; border-radius: 8px; margin: 0 0 1rem; }
+.alerta--erro { background: #fdecea; color: #b3261e; }
+.alerta--ok { background: #e6f4ea; color: #1e6b3a; }
+button, .botao { display: block; width: 100%; padding: .75rem; border: 0; border-radius: 8px; background: #1f4d3a; color: #fff; font-weight: 600; cursor: pointer; font-size: 1rem; text-align: center; text-decoration: none; box-sizing: border-box; }
+button:disabled { opacity: .6; cursor: default; }
+.voltar { display: block; margin-top: 1rem; text-align: center; color: #1f4d3a; }

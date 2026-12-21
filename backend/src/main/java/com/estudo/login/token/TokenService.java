@@ -32,6 +32,13 @@ public class TokenService {
         return token;
     }
 
+    /** Invalida os tokens anteriores do mesmo tipo e gera um novo: só o link mais recente funciona. */
+    @Transactional
+    public String gerarUnico(Usuario usuario, TipoToken tipo, Duration validade) {
+        tokens.invalidarAnteriores(usuario, tipo, Instant.now());
+        return gerar(usuario, tipo, validade);
+    }
+
     /** Usa o token: só funciona uma vez e dentro da validade. */
     @Transactional
     public Optional<Usuario> consumir(String token, TipoToken tipo) {
