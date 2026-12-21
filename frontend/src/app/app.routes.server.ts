@@ -5,5 +5,6 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'inicio', renderMode: RenderMode.Client },
   { path: 'redefinir-senha', renderMode: RenderMode.Client },
   { path: 'verificar-email', renderMode: RenderMode.Client },
+  { path: 'confirmar-email', renderMode: RenderMode.Client },
   { path: '**', renderMode: RenderMode.Prerender },
 ];

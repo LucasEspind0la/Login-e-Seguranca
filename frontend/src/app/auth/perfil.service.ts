@@ -14,8 +14,11 @@ export class PerfilService {
 
   async alterarSenha(senhaAtual: string, novaSenha: string): Promise<void> {
     await firstValueFrom(this.http.put('/api/usuarios/me/senha', { senhaAtual, novaSenha }));
-    // O backend encerrou as outras sessões e mandou um cookie novo para este dispositivo:
-    // renovamos para o access token em memória também ser o da sessão nova
+    // O backend encerrou as outras sessões e mandou um cookie novo para este dispositivo
     await this.auth.renovar();
+  }
+
+  trocarEmail(novoEmail: string, senhaAtual: string): Promise<unknown> {
+    return firstValueFrom(this.http.put('/api/usuarios/me/email', { novoEmail, senhaAtual }));
   }
 }

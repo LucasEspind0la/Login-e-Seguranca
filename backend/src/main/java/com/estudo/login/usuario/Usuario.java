@@ -44,6 +44,9 @@ public class Usuario {
     @Column(name = "ultimo_login_em")
     private Instant ultimoLoginEm;
 
+    @Column(name = "email_pendente", length = 254)
+    private String emailPendente; // novo e-mail aguardando confirmação
+
     @Column(name = "criado_em", nullable = false, updatable = false)
     private Instant criadoEm;
 
@@ -94,6 +97,16 @@ public class Usuario {
 
     public void alterarNome(String novoNome) {
         nome = novoNome;
+    }
+
+    public void solicitarTrocaEmail(String novoEmail) {
+        emailPendente = novoEmail;
+    }
+
+    public void confirmarTrocaEmail() {
+        email = emailPendente;
+        emailPendente = null;
+        emailVerificado = true; // o link chegou no e-mail novo: ele está verificado
     }
 
     @PrePersist

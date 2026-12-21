@@ -4,6 +4,7 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@ang
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService, UsuarioLogado } from '../auth/auth.service';
 import { PerfilService } from '../auth/perfil.service';
+import { TrocarEmailComponent } from './trocar-email';
 
 type Aviso = { tipo: 'ok' | 'erro'; texto: string } | null;
 
@@ -21,7 +22,7 @@ function mensagemDoServidor(e: unknown, padrao: string): string {
 
 @Component({
   selector: 'app-inicio',
-  imports: [DatePipe, ReactiveFormsModule],
+  imports: [DatePipe, ReactiveFormsModule, TrocarEmailComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: '../shared/cartao.scss',
   template: `
@@ -79,6 +80,8 @@ function mensagemDoServidor(e: unknown, padrao: string): string {
               {{ salvandoSenha() ? 'Salvando...' : 'Alterar senha' }}
             </button>
           </form>
+
+          <app-trocar-email />
 
           <button type="button" class="sair" (click)="sair()">Sair</button>
         } @else if (erro()) {

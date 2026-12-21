@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './auth/auth.guard';
 import { CadastroComponent } from './conta/cadastro';
+import { ConfirmarEmailComponent } from './conta/confirmar-email';
 import { VerificarEmailComponent } from './conta/verificar-email';
 import { InicioComponent } from './inicio/inicio';
 import { LoginComponent } from './login/login';
@@ -12,6 +13,7 @@ export const routes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: 'cadastro', component: CadastroComponent },
   { path: 'verificar-email', component: VerificarEmailComponent },
+  { path: 'confirmar-email', component: ConfirmarEmailComponent },
   { path: 'esqueci-a-senha', component: EsqueciSenhaComponent },
   { path: 'redefinir-senha', component: RedefinirSenhaComponent },
   { path: 'inicio', component: InicioComponent, canActivate: [authGuard] },

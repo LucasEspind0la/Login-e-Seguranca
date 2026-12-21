@@ -13,4 +13,8 @@ export class ContaService {
   verificarEmail(token: string): Promise<unknown> {
     return firstValueFrom(this.http.post('/api/auth/verificar-email', { token }));
   }
+
+  confirmarTrocaEmail(token: string): Promise<unknown> {
+    return firstValueFrom(this.http.post('/api/auth/confirmar-troca-email', { token }));
+  }
 }
