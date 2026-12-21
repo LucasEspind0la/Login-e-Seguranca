@@ -5,7 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 
 interface Provedor {
-  id: 'google' | 'github';
+  id: 'google';
   nome: string;
 }
 
@@ -22,10 +22,7 @@ export class LoginComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
-  readonly provedores: Provedor[] = [
-    { id: 'google', nome: 'Google' },
-    { id: 'github', nome: 'GitHub' },
-  ];
+  readonly provedores: Provedor[] = [{ id: 'google', nome: 'Google' }];
 
   readonly showPassword = signal(false);
   readonly loading = signal(false);
@@ -52,12 +49,8 @@ export class LoginComponent {
   }
 
   entrarCom(p: Provedor): void {
-    if (p.id === 'google') {
-      // Navegação de página inteira (não é chamada HTTP): o Google precisa mostrar a tela dele
-      window.location.assign('/oauth2/authorization/google');
-      return;
-    }
-    this.error.set(`Entrar com ${p.nome} estará disponível em breve.`);
+    // Navegação de página inteira (não é chamada HTTP): o provedor precisa mostrar a tela dele
+    window.location.assign(`/oauth2/authorization/${p.id}`);
   }
 
   async submitCredentials(): Promise<void> {
