@@ -1,5 +1,9 @@
 package com.estudo.login.auth;
 
+import com.estudo.login.config.AppProperties;
+import com.estudo.login.email.EmailService;
+import com.estudo.login.token.TipoToken;
+import com.estudo.login.token.TokenService;
 import com.estudo.login.usuario.Usuario;
 import com.estudo.login.usuario.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
@@ -7,6 +11,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.util.Locale;
 
 @Service
@@ -15,19 +20,35 @@ public class CadastroService {
 
     private final UsuarioRepository usuarios;
     private final PasswordEncoder passwordEncoder;
+    private final TokenService tokenService;
+    private final EmailService emailService;
+    private final AppProperties props;
 
     @Transactional
     public void cadastrar(CadastroRequest req) {
         String email = req.email().trim().toLowerCase(Locale.ROOT);
 
-        // Hash calculado SEMPRE, antes da checagem: a resposta leva o mesmo tempo
-        // com e-mail novo ou já existente (evita descobrir contas pelo tempo de resposta).
+        // Hash calculado SEMPRE: mesmo tempo de resposta com e-mail novo ou existente
         String hash = passwordEncoder.encode(req.senha());
 
         if (usuarios.existsByEmailIgnoreCase(email)) {
-            // Não revelamos que o e-mail existe. No Passo 3 avisaremos o dono por e-mail.
+            emailService.enviarAvisoContaExistente(email); // o dono fica sabendo; o atacante não
             return;
         }
-        usuarios.save(new Usuario(email, req.nome().trim(), hash));
+
+        Usuario usuario = usuarios.save(new Usuario(email, req.nome().trim(), hash));
+        String token = tokenService.gerar(usuario, TipoToken.VERIFICACAO_EMAIL,
+                Duration.ofHours(props.verificacaoEmail().validadeHoras()));
+        emailService.enviarVerificacao(usuario, token);
+    }
+
+    @Transactional
+    public boolean verificarEmail(String token) {
+        return tokenService.consumir(token, TipoToken.VERIFICACAO_EMAIL)
+                .map(usuario -> {
+                    usuario.confirmarEmail(); // salvo automaticamente no fim da transação
+                    return true;
+                })
+                .orElse(false);
     }
 }

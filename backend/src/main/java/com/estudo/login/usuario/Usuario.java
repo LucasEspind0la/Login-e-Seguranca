@@ -58,6 +58,13 @@ public class Usuario {
         this.senhaHash = senhaHash;
     }
 
+    public void confirmarEmail() {
+    emailVerificado = true;
+        if (status == StatusUsuario.PENDENTE) {
+            status = StatusUsuario.ATIVO; // conta bloqueada continua bloqueada
+        }
+    }
+
     @PrePersist
     void aoCriar() {
         criadoEm = atualizadoEm = Instant.now();

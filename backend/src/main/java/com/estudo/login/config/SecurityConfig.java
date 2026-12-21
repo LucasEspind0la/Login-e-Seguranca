@@ -23,7 +23,7 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers(HttpMethod.POST, "/api/auth/cadastro").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/auth/cadastro", "/api/auth/verificar-email").permitAll()
                 .requestMatchers("/error").permitAll() // sem isso, erro 400 de validação vira 401
                 .anyRequest().authenticated());
         return http.build();

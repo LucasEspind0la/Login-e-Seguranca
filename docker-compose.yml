@@ -16,5 +16,12 @@ services:
       timeout: 3s
       retries: 10
 
+  mailpit:
+    image: axllent/mailpit
+    container_name: portao-mailpit
+    ports:
+      - "1025:1025"   # SMTP: a aplicação envia por aqui
+      - "8025:8025"   # Página web: você lê os e-mails aqui
+
 volumes:
   portao-data:
