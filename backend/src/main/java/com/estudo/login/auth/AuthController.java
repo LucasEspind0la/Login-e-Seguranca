@@ -1,6 +1,11 @@
 package com.estudo.login.auth;
 
 import com.estudo.login.config.AppProperties;
+import com.estudo.login.doisfatores.DesafioResponse;
+import com.estudo.login.doisfatores.DesafioService;
+import com.estudo.login.doisfatores.DoisFatoresService;
+import com.estudo.login.doisfatores.SegundaEtapaRequest;
+import com.estudo.login.doisfatores.SegundaEtapaService;
 import com.estudo.login.token.RefreshInvalidoException;
 import com.estudo.login.token.RefreshTokenService;
 import com.estudo.login.usuario.Usuario;
@@ -26,6 +31,9 @@ public class AuthController {
     private final JwtService jwtService;
     private final RefreshCookie refreshCookie;
     private final AppProperties props;
+    private final DoisFatoresService doisFatoresService;
+    private final DesafioService desafioService;
+    private final SegundaEtapaService segundaEtapaService;
 
     @PostMapping("/cadastro")
     @ResponseStatus(HttpStatus.ACCEPTED)
@@ -44,9 +52,24 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<TokenResponse> login(@Valid @RequestBody LoginRequest req, HttpServletRequest http) {
+    public ResponseEntity<?> login(@Valid @RequestBody LoginRequest req, HttpServletRequest http) {
         Usuario usuario = loginService.autenticar(req.email(), req.senha());
+
+        // Com 2FA: nenhum token ainda, só um desafio de 5 minutos para enviar o código
+        if (doisFatoresService.estaAtivo(usuario.getId())) {
+            String desafio = desafioService.criar(usuario.getId());
+            return ResponseEntity.ok(new DesafioResponse(true, desafio, DesafioService.VALIDADE.toSeconds()));
+        }
+
         // Cada login começa uma "família" nova de refresh tokens (= uma sessão/dispositivo)
+        String refresh = refreshTokenService.emitir(usuario, UUID.randomUUID(), ip(http), userAgent(http));
+        return respostaComTokens(usuario, refresh);
+    }
+
+    @PostMapping("/2fa")
+    public ResponseEntity<TokenResponse> segundaEtapa(@Valid @RequestBody SegundaEtapaRequest req,
+                                                      HttpServletRequest http) {
+        Usuario usuario = segundaEtapaService.concluir(req.desafio(), req.codigo());
         String refresh = refreshTokenService.emitir(usuario, UUID.randomUUID(), ip(http), userAgent(http));
         return respostaComTokens(usuario, refresh);
     }

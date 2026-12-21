@@ -2,6 +2,7 @@ package com.estudo.login.doisfatores;
 
 import com.estudo.login.usuario.Usuario;
 import com.estudo.login.usuario.UsuarioRepository;
+import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -19,13 +20,24 @@ public class DoisFatoresService {
     private final CifraSegredo cifra;
     private final QrCode qrCode;
     private final DoisFatoresProperties props;
+    private final CodigosRecuperacaoService codigosRecuperacao;
+    private final DoisFatoresEmail email;
 
     public record Inicio(String segredo, String otpauthUri, String qrCode) {
+    }
+
+    public record Status(boolean ativo, long codigosRestantes) {
     }
 
     @Transactional(readOnly = true)
     public boolean estaAtivo(UUID usuarioId) {
         return repository.findById(usuarioId).map(DoisFatores::isAtivo).orElse(false);
+    }
+
+    @Transactional(readOnly = true)
+    public Status status(UUID usuarioId) {
+        boolean ativo = estaAtivo(usuarioId);
+        return new Status(ativo, ativo ? codigosRecuperacao.restantes(usuarioId) : 0);
     }
 
     /** Gera um segredo novo (ainda inativo). Chamar de novo substitui o anterior. */
@@ -49,16 +61,30 @@ public class DoisFatoresService {
         return new Inicio(segredo, uri, qrCode.gerarPng(uri));
     }
 
-    /** O primeiro codigo do app prova que o celular foi configurado certo. */
+    /** O primeiro codigo do app prova que o celular foi configurado. Devolve os codigos de recuperacao. */
     @Transactional
-    public void confirmar(UUID usuarioId, String codigo) {
+    public List<String> confirmar(UUID usuarioId, String codigo) {
         DoisFatores registro = repository.findById(usuarioId)
                 .orElseThrow(() -> new DoisFatoresException("Inicie a ativação antes de confirmar."));
         if (registro.isAtivo()) {
             throw new DoisFatoresException("A verificação em duas etapas já está ativa.");
         }
-        long passo = validarCodigo(registro, codigo);
-        registro.ativar(passo);
+        registro.ativar(validarCodigo(registro, codigo));
+        List<String> codigos = codigosRecuperacao.gerarNovos(usuarioId);
+        email.ativado(carregar(usuarioId));
+        return codigos;
+    }
+
+    /** Gera novos codigos de recuperacao; os antigos deixam de valer. */
+    @Transactional
+    public List<String> regenerarCodigos(UUID usuarioId, String senha, String codigo) {
+        Usuario usuario = carregar(usuarioId);
+        conferirSenha(usuario, senha);
+        DoisFatores registro = ativoOuErro(usuarioId);
+        registro.registrarUso(validarCodigo(registro, codigo));
+        List<String> codigos = codigosRecuperacao.gerarNovos(usuarioId);
+        email.codigosGerados(usuario);
+        return codigos;
     }
 
     /** Desligar exige senha e codigo: so quem tem os dois fatores pode remover a protecao. */
@@ -66,11 +92,17 @@ public class DoisFatoresService {
     public void desativar(UUID usuarioId, String senha, String codigo) {
         Usuario usuario = carregar(usuarioId);
         conferirSenha(usuario, senha);
-        DoisFatores registro = repository.findById(usuarioId)
+        DoisFatores registro = ativoOuErro(usuarioId);
+        validarCodigo(registro, codigo);
+        codigosRecuperacao.apagarTodos(usuarioId);
+        repository.delete(registro);
+        email.desativado(usuario);
+    }
+
+    private DoisFatores ativoOuErro(UUID usuarioId) {
+        return repository.findById(usuarioId)
                 .filter(DoisFatores::isAtivo)
                 .orElseThrow(() -> new DoisFatoresException("A verificação em duas etapas não está ativa."));
-        validarCodigo(registro, codigo);
-        repository.delete(registro);
     }
 
     private long validarCodigo(DoisFatores registro, String codigo) {

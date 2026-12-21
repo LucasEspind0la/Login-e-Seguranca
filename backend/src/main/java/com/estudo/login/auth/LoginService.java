@@ -1,6 +1,7 @@
 package com.estudo.login.auth;
 
 import com.estudo.login.config.AppProperties;
+import com.estudo.login.doisfatores.DoisFatoresService;
 import com.estudo.login.usuario.Usuario;
 import com.estudo.login.usuario.UsuarioRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -17,12 +18,15 @@ public class LoginService {
     private final UsuarioRepository usuarios;
     private final PasswordEncoder passwordEncoder;
     private final AppProperties props;
+    private final DoisFatoresService doisFatores;
     private final String hashFalso; // para gastar o mesmo tempo quando o e-mail não existe
 
-    public LoginService(UsuarioRepository usuarios, PasswordEncoder passwordEncoder, AppProperties props) {
+    public LoginService(UsuarioRepository usuarios, PasswordEncoder passwordEncoder, AppProperties props,
+                        DoisFatoresService doisFatores) {
         this.usuarios = usuarios;
         this.passwordEncoder = passwordEncoder;
         this.props = props;
+        this.doisFatores = doisFatores;
         this.hashFalso = passwordEncoder.encode("senha-que-nao-existe-de-verdade");
     }
 
@@ -55,7 +59,11 @@ public class LoginService {
             throw new EmailNaoVerificadoException();
         }
 
-        usuario.registrarLoginComSucesso(agora);
+        // Com 2FA, o login só termina (e zera as falhas) depois do código certo.
+        // Se zerasse aqui, um atacante com a senha alternaria senha/código sem nunca ser bloqueado.
+        if (!doisFatores.estaAtivo(usuario.getId())) {
+            usuario.registrarLoginComSucesso(agora);
+        }
         return usuario;
     }
 }
