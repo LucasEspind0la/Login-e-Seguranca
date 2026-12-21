@@ -32,3 +32,16 @@ app:
   login:
     max-tentativas: 5
     bloqueio: 15m
+  rate-limit:
+    login:
+      limite: 10
+      janela: 1m
+    cadastro:
+      limite: 5
+      janela: 1h
+    verificar-email:
+      limite: 10
+      janela: 1m
+    refresh:
+      limite: 30
+      janela: 1m

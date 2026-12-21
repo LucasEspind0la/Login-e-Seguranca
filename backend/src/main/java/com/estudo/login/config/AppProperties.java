@@ -12,10 +12,13 @@ public record AppProperties(
         VerificacaoEmail verificacaoEmail,
         Jwt jwt,
         RefreshToken refreshToken,
-        Login login
+        Login login,
+        RateLimit rateLimit
 ) {
     public record VerificacaoEmail(int validadeHoras) {}
     public record Jwt(String emissor, Resource chavePrivada, Resource chavePublica, Duration validadeAccess) {}
     public record RefreshToken(Duration validade, boolean cookieSeguro) {}
     public record Login(int maxTentativas, Duration bloqueio) {}
+    public record RateLimit(Regra login, Regra cadastro, Regra verificarEmail, Regra refresh) {}
+    public record Regra(int limite, Duration janela) {}
 }
