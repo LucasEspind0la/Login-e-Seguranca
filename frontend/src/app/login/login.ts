@@ -4,15 +4,10 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 
-type Step = 'credentials' | 'totp';
-
-interface Provider {
-  id: 'google' | 'microsoft' | 'github' | 'facebook' | 'apple';
-  name: string;
-  color: string;
+interface Provedor {
+  id: 'google' | 'github';
+  nome: string;
 }
-
-const MAX_ATTEMPTS_BEFORE_CAPTCHA = 3;
 
 @Component({
   selector: 'app-login',
@@ -27,40 +22,23 @@ export class LoginComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
-  readonly appName = 'Portão';
-
-  readonly providers: Provider[] = [
-    { id: 'google', name: 'Google', color: '#4285F4' },
-    { id: 'microsoft', name: 'Microsoft', color: '#00A4EF' },
-    { id: 'github', name: 'GitHub', color: '#24292F' },
-    { id: 'facebook', name: 'Facebook', color: '#1877F2' },
-    { id: 'apple', name: 'Apple', color: '#000000' },
+  // Login social entra na Fase 4: até lá os botões aparecem desabilitados
+  readonly provedores: Provedor[] = [
+    { id: 'google', nome: 'Google' },
+    { id: 'github', nome: 'GitHub' },
   ];
 
-  // Estado da tela
-  readonly step = signal<Step>('credentials');
   readonly showPassword = signal(false);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
-  readonly attempts = signal(0);
+
+  // Bloqueio vindo do backend (429 + Retry-After): o front só mostra a contagem
   readonly lockRemaining = signal(0);
-  readonly captchaToken = signal<string | null>(null);
-
-  // Passkeys só aparecem se o navegador suportar WebAuthn
-  readonly passkeySupported =
-    typeof window !== 'undefined' && 'PublicKeyCredential' in window;
-
   readonly isLocked = computed(() => this.lockRemaining() > 0);
-  readonly needsCaptcha = computed(() => this.attempts() >= MAX_ATTEMPTS_BEFORE_CAPTCHA);
 
   readonly credentialsForm = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
     password: ['', [Validators.required, Validators.maxLength(128)]],
-    rememberDevice: [false],
-  });
-
-  readonly totpForm = this.fb.nonNullable.group({
-    code: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
   });
 
   togglePassword(): void {
@@ -70,10 +48,6 @@ export class LoginComponent {
   async submitCredentials(): Promise<void> {
     if (this.credentialsForm.invalid || this.loading() || this.isLocked()) {
       this.credentialsForm.markAllAsTouched();
-      return;
-    }
-    if (this.needsCaptcha() && !this.captchaToken()) {
-      this.error.set('Confirme que você não é um robô para continuar.');
       return;
     }
 
@@ -91,45 +65,8 @@ export class LoginComponent {
     }
   }
 
-  async submitTotp(): Promise<void> {
-    if (this.totpForm.invalid || this.loading()) {
-      this.totpForm.markAllAsTouched();
-      return;
-    }
-    // 2FA entra na Fase 3 (POST /api/auth/2fa/verify)
-    this.error.set('Verificação em duas etapas ainda não está disponível.');
-  }
-
-  backToCredentials(): void {
-    this.step.set('credentials');
-    this.totpForm.reset();
-    this.error.set(null);
-  }
-
-  loginWithProvider(provider: Provider): void {
-    // Fase 4: redirecionar para /oauth2/authorization/{provider.id}
-    console.info('OAuth2 com', provider.id);
-  }
-
-  loginWithPasskey(): void {
-    // Fase 3: fluxo WebAuthn com desafio vindo do backend
-    console.info('Passkey');
-  }
-
-  sendMagicLink(): void {
-    const email = this.credentialsForm.controls.email;
-    if (email.invalid) {
-      email.markAsTouched();
-      this.error.set('Informe seu e-mail para receber o link de acesso.');
-      return;
-    }
-    // Fase 3: POST /api/auth/magic-link
-    this.error.set(null);
-  }
-
-  onCaptchaSolved(token: string): void {
-    this.captchaToken.set(token);
-    this.error.set(null);
+  emBreve(p: Provedor): void {
+    this.error.set(`Entrar com ${p.nome} estará disponível em breve.`);
   }
 
   private tratarErro(e: unknown): void {
@@ -137,13 +74,14 @@ export class LoginComponent {
 
     switch (status) {
       case 401:
-        this.registerFailure();
+        // Mensagem genérica: nunca revelar se o e-mail existe
+        this.error.set('E-mail ou senha inválidos.');
+        this.credentialsForm.controls.password.reset();
         break;
       case 403:
         this.error.set('Confirme seu e-mail antes de entrar. Verifique sua caixa de entrada.');
         break;
       case 429: {
-        // O backend diz quanto tempo esperar no header Retry-After
         const segundos = Number((e as HttpErrorResponse).headers.get('Retry-After')) || 60;
         this.error.set(null);
         this.startLock(segundos);
@@ -157,21 +95,12 @@ export class LoginComponent {
     }
   }
 
-  // Mensagem genérica: nunca revelar se o e-mail existe
-  private registerFailure(): void {
-    this.attempts.update((n) => n + 1);
-    this.error.set('E-mail ou senha inválidos.');
-    this.credentialsForm.controls.password.reset();
-    this.captchaToken.set(null);
-  }
-
   private startLock(segundos: number): void {
     this.lockRemaining.set(segundos);
     const timer = setInterval(() => {
       this.lockRemaining.update((s) => s - 1);
       if (this.lockRemaining() <= 0) {
         clearInterval(timer);
-        this.error.set(null);
       }
     }, 1000);
   }
