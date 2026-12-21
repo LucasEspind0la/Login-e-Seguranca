@@ -15,6 +15,7 @@ export interface UsuarioLogado {
   email: string;
   emailVerificado: boolean;
   ultimoLoginEm: string | null;
+  papel: 'USER' | 'ADMIN';
 }
 
 @Injectable({ providedIn: 'root' })

@@ -30,9 +30,11 @@ public class UsuarioController {
     private final RefreshCookie refreshCookie;
     private final AppProperties props;
 
-    public record MeResponse(UUID id, String nome, String email, boolean emailVerificado, Instant ultimoLoginEm) {
+    public record MeResponse(UUID id, String nome, String email, boolean emailVerificado,
+                             Instant ultimoLoginEm, Papel papel) {
         static MeResponse de(Usuario u) {
-            return new MeResponse(u.getId(), u.getNome(), u.getEmail(), u.isEmailVerificado(), u.getUltimoLoginEm());
+            return new MeResponse(u.getId(), u.getNome(), u.getEmail(), u.isEmailVerificado(),
+                    u.getUltimoLoginEm(), u.getPapel());
         }
     }
 

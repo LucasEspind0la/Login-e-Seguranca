@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { AuthService, UsuarioLogado } from '../auth/auth.service';
 import { PerfilService } from '../auth/perfil.service';
 import { TrocarEmailComponent } from './trocar-email';
@@ -22,7 +23,7 @@ function mensagemDoServidor(e: unknown, padrao: string): string {
 
 @Component({
   selector: 'app-inicio',
-  imports: [DatePipe, ReactiveFormsModule, TrocarEmailComponent],
+  imports: [DatePipe, ReactiveFormsModule, RouterLink, TrocarEmailComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: '../shared/cartao.scss',
   template: `
@@ -30,11 +31,18 @@ function mensagemDoServidor(e: unknown, padrao: string): string {
       <section class="cartao">
         @if (usuario(); as u) {
           <h1>Olá, {{ u.nome }}</h1>
+
+          @if (u.papel === 'ADMIN') {
+            <a routerLink="/admin" class="botao atalho-admin">Painel administrativo</a>
+          }
+
           <dl class="dados">
             <dt>E-mail</dt>
             <dd>{{ u.email }}</dd>
             <dt>E-mail verificado</dt>
             <dd>{{ u.emailVerificado ? 'Sim' : 'Não' }}</dd>
+            <dt>Papel</dt>
+            <dd>{{ u.papel === 'ADMIN' ? 'Administrador' : 'Usuário' }}</dd>
             <dt>Último login</dt>
             <dd>{{ u.ultimoLoginEm | date: 'dd/MM/yyyy HH:mm' }}</dd>
           </dl>

@@ -1,4 +1,6 @@
 import { Routes } from '@angular/router';
+import { AdminComponent } from './admin/admin';
+import { adminGuard } from './auth/admin.guard';
 import { authGuard } from './auth/auth.guard';
 import { CadastroComponent } from './conta/cadastro';
 import { ConfirmarEmailComponent } from './conta/confirmar-email';
@@ -17,4 +19,5 @@ export const routes: Routes = [
   { path: 'esqueci-a-senha', component: EsqueciSenhaComponent },
   { path: 'redefinir-senha', component: RedefinirSenhaComponent },
   { path: 'inicio', component: InicioComponent, canActivate: [authGuard] },
+  { path: 'admin', component: AdminComponent, canActivate: [adminGuard] },
 ];

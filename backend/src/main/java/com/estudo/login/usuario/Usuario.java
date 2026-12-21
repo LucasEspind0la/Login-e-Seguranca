@@ -35,6 +35,10 @@ public class Usuario {
     @Column(nullable = false, length = 20)
     private StatusUsuario status = StatusUsuario.PENDENTE;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private Papel papel = Papel.USER;
+
     @Column(name = "tentativas_falhas", nullable = false)
     private int tentativasFalhas;
 
@@ -107,6 +111,22 @@ public class Usuario {
         email = emailPendente;
         emailPendente = null;
         emailVerificado = true; // o link chegou no e-mail novo: ele está verificado
+    }
+
+    // --- Administração ---
+
+    public void bloquear() {
+        status = StatusUsuario.BLOQUEADO;
+    }
+
+    public void desbloquear() {
+        status = emailVerificado ? StatusUsuario.ATIVO : StatusUsuario.PENDENTE;
+        tentativasFalhas = 0;
+        bloqueadoAte = null;
+    }
+
+    public void alterarPapel(Papel novoPapel) {
+        papel = novoPapel;
     }
 
     @PrePersist

@@ -27,6 +27,7 @@ public class JwtService {
                 .id(UUID.randomUUID().toString())
                 .claim("email", usuario.getEmail())
                 .claim("nome", usuario.getNome())
+                .claim("papel", usuario.getPapel().name()) // USER ou ADMIN
                 .build();
         JwsHeader header = JwsHeader.with(SignatureAlgorithm.RS256).build();
         return encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
